@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korea Stress DSR Scenario Notes</title>
+<meta name="description" content="A scenario calculator showing how stress DSR add-ons of 0, 0.75 and 3.0 percentage points can change a Korean mortgage limit.">
+<style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;margin:0;color:#17202a;background:#f7f8f5;line-height:1.6}main{max-width:920px;margin:0 auto;padding:48px 20px 64px}h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.12}.eyebrow{letter-spacing:.12em;text-transform:uppercase;color:#52606d;font-weight:700}.card{background:#fff;border:1px solid #d9dee3;border-radius:16px;padding:24px;margin:28px 0}.grid,.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}.results{margin-top:22px}label{font-weight:650}input{width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border:1px solid #aeb8c2;border-radius:8px;font-size:1rem}.result{background:#eef5ef;border-radius:12px;padding:16px}.result strong{display:block;font-size:1.55rem}a{color:#075e43;font-weight:650}.note{color:#52606d;font-size:.95rem}</style>
+</head>
+<body><main>
+<p class="eyebrow">Korea Stress DSR Scenario Notes</p>
+<h1>A mortgage limit can fall before the loan rate moves</h1>
+<p>Stress DSR tests repayment capacity at a higher assessment rate than the rate in the loan contract. Even when the actual loan rate does not change, a larger stress add-on can reduce the maximum principal that fits the same DSR limit.</p>
+<section class="card"><h2>Stress DSR scenario calculator</h2><div class="grid">
+<label>Annual income (million won)<input id="income" type="number" min="0" step="1" value="80"></label>
+<label>Existing annual repayment (million won)<input id="existing" type="number" min="0" step="0.1" value="6"></label>
+<label>DSR limit (%)<input id="dsr" type="number" min="0" max="100" step="1" value="40"></label>
+<label>Loan interest rate (% per year)<input id="rate" type="number" min="0" step="0.05" value="4.5"></label>
+<label>Loan term (years)<input id="term" type="number" min="1" step="1" value="30"></label></div>
+<div class="results" aria-live="polite">
+<div class="result">Stress add-on 0 percentage points<strong><span id="result0">427.6</span> million won</strong></div>
+<div class="result">Stress add-on 0.75 percentage points<strong><span id="result075">392.4</span> million won</strong></div>
+<div class="result">Stress add-on 3.0 percentage points<strong><span id="result30">309.9</span> million won</strong></div></div>
+<p class="note">Method: available annual repayment = annual income x DSR limit - existing annual repayment. The limit is the present value of equal monthly repayments over the term at the loan rate plus the stress add-on.</p></section>
+<p>With the default inputs, the estimated limit falls from about 427.6 million won with no stress add-on to 392.4 million won at +0.75 percentage points and 309.9 million won at +3.0 percentage points.</p>
+<p><a href="https://resimanor.com/housing-finance-dsr-data/">Data and method</a> | <a href="https://resimanor.com/korea-mortgage-dsr-comparison-calculator/">Calculator</a></p>
+<p class="note">This is an educational scenario estimate, not a bank approval, loan offer, or financial advice. Actual limits depend on the lender, borrower, collateral, product, regulation and assessment date. Checked 2026-12-29.</p>
+<p class="note">AI-assisted draft: this page was prepared with AI assistance and should be reviewed against current official rules before use.</p>
+</main><script>
+function limit(addOn){var income=+document.getElementById('income').value||0;var existing=+document.getElementById('existing').value||0;var dsr=(+document.getElementById('dsr').value||0)/100;var rate=(+document.getElementById('rate').value||0)+addOn;var months=Math.max(1,(+document.getElementById('term').value||0)*12);var pay=Math.max(0,income*dsr-existing)/12;var r=rate/100/12;if(pay<=0)return 0;if(r===0)return pay*months;return pay*(1-Math.pow(1+r,-months))/r;}
+function update(){document.getElementById('result0').textContent=limit(0).toFixed(1);document.getElementById('result075').textContent=limit(0.75).toFixed(1);document.getElementById('result30').textContent=limit(3.0).toFixed(1);}
+['income','existing','dsr','rate','term'].forEach(function(id){document.getElementById(id).addEventListener('input',update);});update();
+</script></body></html>
